@@ -12,6 +12,7 @@ export default function Document() {
         />
         <link rel="icon" href="/favicon.ico" />
         <meta name="theme-color" content="#0F1B2D" />
+        <meta name="facebook-domain-verification" content="smvs6ek5ha7r00f15uj5e5y2w0o799" />
       </Head>
       <body>
         <Main />
