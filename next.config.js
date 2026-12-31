@@ -2,7 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: ['images.unsplash.com', 'picsum.photos'],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'www.siparisgeldi.net', pathname: '/m/img/**' },
+    ],
+    minimumCacheTTL: 2678400,
     formats: ['image/avif', 'image/webp'],
   },
   trailingSlash: true,

@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
-import menuData from '../data/menu.json'
-import { site, menuBoards } from '../data/site'
+import Image from 'next/image'
+import { site } from '../data/site'
+import { menuStaticProps, favorites, tl } from '../data/liveMenu'
 import { Reveal, SplitText, CurtainImage, CountUp, trackSpotlight, useTilt, useScrollY } from '../components/motion'
-import { ArrowRight, ArrowUpRight, Bolt, Sparkle, Clock, MapPin, Expand, Bean, Star } from '../components/Icons'
+import { ArrowRight, ArrowUpRight, Bolt, Sparkle, Clock, MapPin, Bean, Star } from '../components/Icons'
 import Marquee from '../components/Marquee'
 import OpenStatus from '../components/OpenStatus'
-import Lightbox from '../components/Lightbox'
 import PourScene from '../components/PourScene'
 import SipScene from '../components/SipScene'
 
-const popular = menuData.categories.flatMap((c) => c.items.map((i) => ({ ...i, category: c.name }))).filter((i) => i.popular)
-const totalItems = menuData.categories.reduce((n, c) => n + c.items.length, 0)
+export const getStaticProps = menuStaticProps
 
 const features = [
   {
@@ -33,7 +32,7 @@ const features = [
 ]
 
 const steps = [
-  { no: '01', title: 'Seç', text: 'Menü panolarından ya da QR menüden içeceğini seç.' },
+  { no: '01', title: 'Seç', text: 'Menüden ya da masandaki karekoddan içeceğini seç.' },
   { no: '02', title: 'Sipariş ver', text: 'Tezgâhta siparişini ver, ödemeni yap.' },
   { no: '03', title: 'Keyfini çıkar', text: 'Kahven hazır olduğunda al, köşeni seç.' },
 ]
@@ -139,7 +138,7 @@ function Hero() {
 
           <Reveal delay={800} className="mt-10 flex flex-wrap items-center gap-3">
             <Link href="/qr-menu" className="btn btn-caramel !px-7 !py-4 text-base">
-              Menüyü incele <ArrowRight className="btn-arrow h-5 w-5" />
+              Menü ve fiyatlar <ArrowRight className="btn-arrow h-5 w-5" />
             </Link>
             <a href={site.mapsLink} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-light !px-7 !py-4 text-base">
               <MapPin className="h-5 w-5" /> Yol tarifi
@@ -225,7 +224,7 @@ function ProductCard({ item, i }) {
       <Link href="/qr-menu" className="block h-full rounded-4xl">
       <div ref={tilt} className="group relative h-full overflow-hidden rounded-4xl bg-white shadow-[0_20px_50px_-35px_rgba(15,27,45,.6)] transition-transform duration-300 will-change-transform">
         <div className="relative aspect-[4/3] overflow-hidden">
-          <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+          <Image src={item.image} alt={item.name} fill sizes="(max-width: 640px) 78vw, (max-width: 1024px) 44vw, 300px" className="object-cover transition duration-700 group-hover:scale-110" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-900/50 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
           <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-700 backdrop-blur">
             {item.category}
@@ -234,17 +233,11 @@ function ProductCard({ item, i }) {
         <div className="flex items-end justify-between gap-4 p-6">
           <div>
             <h3 className="font-serif text-2xl font-semibold text-ink-900">{item.name}</h3>
-            <p className="mt-1 text-sm text-ink-400">{item.description}</p>
+            <p className="mt-1 line-clamp-2 text-sm text-ink-500">{item.description}</p>
           </div>
-          {site.showPrices ? (
-            <span className="shrink-0 rounded-full bg-ink-900 px-3.5 py-1.5 text-sm font-bold text-white transition-colors duration-300 group-hover:bg-caramel-500">
-              {item.price}
-            </span>
-          ) : (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white transition duration-300 group-hover:rotate-[-45deg] group-hover:bg-caramel-500">
-              <ArrowRight className="h-4 w-4" />
-            </span>
-          )}
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-ink-900 px-3.5 py-1.5 text-sm font-bold text-white transition-colors duration-300 group-hover:bg-caramel-500">
+            {item.sizes.length ? `${item.sizes.map((z) => z.price).join(' / ')} ₺` : tl(item.price)}
+          </span>
         </div>
       </div>
       </Link>
@@ -254,8 +247,10 @@ function ProductCard({ item, i }) {
 
 /* ---------------- Sayfa ---------------- */
 
-export default function HomePage() {
-  const [board, setBoard] = useState(null)
+export default function HomePage({ categories = [] }) {
+  const popular = favorites(categories)
+  const totalItems = categories.reduce((n, c) => n + c.items.length, 0)
+  const tiles = categories.filter((c) => c.items.some((i) => i.image)).slice(0, 6)
   const scrollY = useScrollY()
   const aboutRef = useRef(null)
   const [aboutOffset, setAboutOffset] = useState(0)
@@ -266,8 +261,6 @@ export default function HomePage() {
     const r = el.getBoundingClientRect()
     setAboutOffset((r.top + r.height / 2 - window.innerHeight / 2) * -0.08)
   }, [scrollY])
-
-  const boardItems = menuBoards.map((b) => ({ src: b.src, alt: b.name }))
 
   return (
     <>
@@ -397,39 +390,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Menü panoları */}
+      {/* Kategoriler */}
       <section className="section-padding">
         <div className="container-custom">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
               <Reveal>
-                <span className="eyebrow">Tezgâhtan kareler</span>
+                <span className="eyebrow">Güncel menü</span>
               </Reveal>
               <h2 className="display mt-5 text-5xl text-ink-900 sm:text-6xl">
-                <SplitText text="Menü" /> <SplitText text="panolarımız" delay={120} className="italic text-caramel-500" />
+                <SplitText text="Ne" /> <SplitText text="içersin?" delay={120} className="italic text-caramel-500" />
               </h2>
               <Reveal delay={200}>
                 <p className="mt-6 text-lg leading-relaxed text-ink-500">
-                  Sıcak kahvelerden matcha&apos;ya, soğuk içeceklerden atıştırmalıklara. Panoya dokun, büyüt, seçimini yap.
+                  Sıcak kahvelerden matcha&apos;ya, soğuk içeceklerden atıştırmalıklara. Kategoriye dokun, güncel fiyatları gör.
                 </p>
               </Reveal>
             </div>
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-8">
-              {menuBoards.map((b, i) => (
-                <button
-                  key={b.name}
-                  type="button"
-                  onClick={() => setBoard(i)}
-                  className={`group relative overflow-hidden rounded-4xl text-left ${i % 2 === 1 ? 'mt-10 sm:mt-16' : ''}`}
-                >
-                  <CurtainImage src={b.src} alt={b.name} delay={i * 120} className="aspect-[3/4] rounded-4xl" imgClassName="transition duration-700 group-hover:scale-105" />
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-ink-900/85 to-transparent p-5 pt-16 text-white">
-                    <span className="font-serif text-xl font-semibold sm:text-2xl">{b.name}</span>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur transition duration-300 group-hover:scale-110 group-hover:bg-caramel-500">
-                      <Expand className="h-4 w-4" />
-                    </span>
-                  </div>
-                </button>
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-8 lg:grid-cols-3">
+              {tiles.map((c) => (
+                <Link key={c.id} href={`/qr-menu/#kategori-${c.id}`} className="group relative block overflow-hidden rounded-4xl bg-ink-100">
+                  <span className="relative block aspect-[4/5]">
+                    <Image src={c.items.find((i) => i.image).image} alt="" fill sizes="(max-width: 1024px) 50vw, 280px" className="object-cover transition duration-700 group-hover:scale-105" />
+                  </span>
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-900/90 to-transparent p-5 pt-16 text-white">
+                    <span className="block font-serif text-xl font-semibold sm:text-2xl">{c.name}</span>
+                    <span className="text-sm text-white/80">{c.items.length} çeşit</span>
+                  </span>
+                </Link>
               ))}
             </div>
           </div>
@@ -469,9 +457,9 @@ export default function HomePage() {
             <div className="mt-12 grid grid-cols-3 gap-4 border-t border-white/10 pt-10">
               <Reveal delay={100}>
                 <p className="display text-5xl text-caramel-300 sm:text-6xl">
-                  <CountUp to={totalItems} suffix="+" />
+                  <CountUp to={totalItems || 80} suffix={totalItems ? '' : '+'} />
                 </p>
-                <p className="mt-2 text-sm text-white/55">Çeşit içecek & tatlı</p>
+                <p className="mt-2 text-sm text-white/55">Çeşit ürün</p>
               </Reveal>
               <Reveal delay={200}>
                 <p className="display text-5xl text-caramel-300 sm:text-6xl">
@@ -577,8 +565,6 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
-
-      <Lightbox items={boardItems} index={board} onClose={() => setBoard(null)} onChange={setBoard} />
     </>
   )
 }

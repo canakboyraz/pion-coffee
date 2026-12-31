@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Head from 'next/head'
-import { site, menuBoards } from '../data/site'
+import { site } from '../data/site'
 import PageHero from '../components/PageHero'
 import Lightbox from '../components/Lightbox'
 import { Reveal } from '../components/motion'
@@ -10,13 +10,9 @@ import { Expand, Instagram } from '../components/Icons'
 const galleryItems = [
   { src: site.cafePhoto, alt: 'Pion Coffee mekân', category: 'mekan', tall: true },
   { src: 'https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=900&h=700&fit=crop', alt: 'Espresso hazırlama', category: 'kahve' },
-  { src: menuBoards[0].src, alt: 'Sıcak kahveler panosu', category: 'menu', tall: true },
   { src: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=900&h=700&fit=crop', alt: 'Cappuccino', category: 'kahve' },
-  { src: menuBoards[1].src, alt: 'Soğuk içecekler panosu', category: 'menu', tall: true },
   { src: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=900&h=700&fit=crop', alt: 'Latte art', category: 'kahve' },
-  { src: menuBoards[2].src, alt: 'Matcha panosu', category: 'menu', tall: true },
   { src: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=900&h=700&fit=crop', alt: 'Türk kahvesi', category: 'kahve' },
-  { src: menuBoards[3].src, alt: 'Yiyecek & içecek panosu', category: 'menu', tall: true },
   { src: 'https://images.unsplash.com/photo-1507914997854-6b74c4e0a58f?w=900&h=700&fit=crop', alt: 'Tatlılar', category: 'kahve' },
 ]
 
@@ -24,7 +20,6 @@ const filters = [
   { id: 'hepsi', label: 'Hepsi' },
   { id: 'mekan', label: 'Mekân' },
   { id: 'kahve', label: 'Kahveler' },
-  { id: 'menu', label: 'Menü panoları' },
 ]
 
 export default function GaleriPage() {
@@ -36,7 +31,7 @@ export default function GaleriPage() {
     <>
       <Head>
         <title>Galeri | Pion Coffee</title>
-        <meta name="description" content="Pion Coffee galeri: mekânımızdan, kahvelerimizden ve menü panolarımızdan kareler." />
+        <meta name="description" content="Pion Coffee galeri: mekânımızdan ve kahvelerimizden kareler." />
         <link rel="canonical" href={`${site.url}/galeri/`} />
       </Head>
 

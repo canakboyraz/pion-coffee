@@ -506,6 +506,10 @@ html[data-header='hidden'] .sticky-under-header { top: 0; }
   to { opacity: 1; transform: none; }
 }
 
+/* Ürün ayrıntısı */
+.sheet-in { animation: sheetIn 0.4s var(--ease-out) both; }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
 /* Dönen yazı rozeti */
 .spin-slow { animation: spin 22s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

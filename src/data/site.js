@@ -18,8 +18,6 @@ export const site = {
   mapsLink: 'https://maps.app.goo.gl/CD9CRd66SH4kEc626?g_st=iw',
   mapsEmbed:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3847.2072!2d30.0267!3d40.7611!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sPion%20Coffee!5e0!3m2!1str!2str!4f0!5f0!5f0!5m2!1e1!1u!1e1!1e3!3m1!1e1',
-  // menu.json'daki fiyatlar güncel değilse false bırakın; güncelleyince true yapın.
-  showPrices: false,
   // Hero arka plan videosu. null yaparsanız yerine animasyonlu (SVG) kahve sahnesi gösterilir.
   heroVideo: '/videos/hero.mp4',
   heroPoster: '/videos/hero-poster.jpg',
@@ -32,13 +30,6 @@ export const site = {
     schemaCloses: '23:59',
   },
 }
-
-export const menuBoards = [
-  { name: 'Sıcak Kahveler', src: 'https://i.ibb.co/NgkVCvHL/S-cak.jpg' },
-  { name: 'Soğuk İçecekler', src: 'https://i.ibb.co/84jP24TD/Soguk.jpg' },
-  { name: 'Matcha', src: 'https://i.ibb.co/FbhLhMtq/Macha.jpg' },
-  { name: 'Yiyecek & İçecek', src: 'https://i.ibb.co/SXJ1xzkr/yiyecek-icecek.jpg' },
-]
 
 export const navLinks = [
   { href: '/', label: 'Ana Sayfa' },
